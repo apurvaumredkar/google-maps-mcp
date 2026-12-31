@@ -87,6 +87,10 @@ export function registerRoutesTools(server: McpServer): void {
         }
         if (departure_time) {
           body.departureTime = departure_time;
+          // departureTime is rejected under the default TRAFFIC_UNAWARE mode
+          if (travel_mode === 'DRIVE' || travel_mode === 'TWO_WHEELER') {
+            body.routingPreference = 'TRAFFIC_AWARE';
+          }
         }
         if (transit_allowed_modes && transit_allowed_modes.length > 0) {
           body.transitPreferences = { allowedTravelModes: transit_allowed_modes };
@@ -138,7 +142,10 @@ export function registerRoutesTools(server: McpServer): void {
           units,
           languageCode: language_code,
         };
-        if (departure_time) body.departureTime = departure_time;
+        if (departure_time) {
+          body.departureTime = departure_time;
+          if (travel_mode === 'DRIVE') body.routingPreference = 'TRAFFIC_AWARE';
+        }
 
         const fieldMask = 'originIndex,destinationIndex,duration,distanceMeters,status,condition';
 

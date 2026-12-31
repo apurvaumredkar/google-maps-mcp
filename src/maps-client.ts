@@ -16,11 +16,22 @@ if (!MAPS_API_KEY) {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
+// Surface the API's own error message instead of a bare status code.
+// `error.message` covers the newer APIs; `error_message` covers legacy ones (Geocoding).
+function apiErrorMessage(raw: string): string {
+  try {
+    const j = JSON.parse(raw);
+    return j.error?.message ?? j.error_message ?? raw.slice(0, 500);
+  } catch {
+    return raw.slice(0, 500);
+  }
+}
+
 async function mapsGet(baseUrl: string, params: Record<string, string>): Promise<unknown> {
   const qs = new URLSearchParams({ ...params, key: MAPS_API_KEY });
   const res = await fetch(`${baseUrl}?${qs}`);
   const body = await res.text();
-  if (!res.ok) throw new Error(`Maps API error (${res.status})`);
+  if (!res.ok) throw new Error(`Maps API error (${res.status}): ${apiErrorMessage(body)}`);
   return JSON.parse(body);
 }
 
@@ -39,7 +50,7 @@ async function mapsPost(
     body: JSON.stringify(body),
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`Maps API error (${res.status})`);
+  if (!res.ok) throw new Error(`Maps API error (${res.status}): ${apiErrorMessage(text)}`);
   return JSON.parse(text);
 }
 
@@ -56,7 +67,7 @@ async function mapsGetNew(
     },
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`Maps API error (${res.status})`);
+  if (!res.ok) throw new Error(`Maps API error (${res.status}): ${apiErrorMessage(text)}`);
   return JSON.parse(text);
 }
 
